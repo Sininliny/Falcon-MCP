@@ -15,6 +15,7 @@ A deliberate departure is fine when a listener confirms it.
 | `falcon_sound_recipe` | `list` recipes, `get` one recipe (blueprint, native edit plan, keytracked targets, guided steps, its own blueprint check), or `principles` (the rules behind the checks and waveform signatures). |
 | `falcon_design_check` | Static check of a `falcon_build_instrument` blueprint before spending a native build. |
 | `falcon_timbre_vocabulary` | Map words (brighter, warmer, less_muddy, punchier, wider, ...) to feature directions and Falcon moves; with a baseline render, return a numeric target for `falcon_match_target`. |
+| `falcon_native_tune` | Closed-loop search of several native parameters toward a recipe target, vocabulary words or a reference recording ([auto-tune](auto-tune.md)). |
 | `falcon_design_verify` | Evaluate single-note renders against a recipe: per-render targets, waveform signature, velocity level range and monotonicity, velocity brightness, register balance and decay keytracking. |
 
 ## Recipes
@@ -72,7 +73,8 @@ Filters, detune and extra layers blur these signatures; classify on a single un-
 5. Apply `native_edit_plan`; sweep Waveform against the expected signature.
 6. `falcon_native_sweep` the key x velocity grid.
 7. `falcon_design_verify` single-note renders.
-8. Refine with `falcon_timbre_vocabulary` targets and `falcon_audio_diff`, one parameter at a time.
+8. Refine with `falcon_native_tune` (recipe targets, vocabulary words or a reference), or by hand with
+   `falcon_timbre_vocabulary` targets and `falcon_audio_diff`, one parameter at a time.
 9. Add beyond-builder modules deliberately, re-render and re-verify.
 10. Save, snapshot, accept and publish the exact bytes.
 

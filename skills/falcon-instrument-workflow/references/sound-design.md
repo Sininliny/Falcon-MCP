@@ -26,6 +26,8 @@ muddy", "more punch").
    hold features (level, attack) that guard against side effects.
 3. Make one move, render identically, and check with `falcon_match_target` (target) and
    `falcon_audio_diff` (what else changed). Level-match before judging brightness or warmth.
+4. When the words need several parameters, or hand moves stop converging, pass the same `terms` to
+   `falcon_native_tune` with the candidate parameters (see auto-tune.md).
 
 ## Rules of thumb the checks encode
 

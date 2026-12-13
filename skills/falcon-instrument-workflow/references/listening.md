@@ -26,7 +26,8 @@ limits are in the [repository listening guide](https://github.com/Sininliny/Falc
 5. When there is a goal, use `falcon_match_target` with ranges, or with a target built from a
    reference (`reference_path` or `reference_id`, optionally limited by `features`). Apply `next_step` one parameter at a time. Stop when
    `passed` is true, when `distance` has not fallen for two renders, or when you reach the render
-   budget the user gave you.
+   budget the user gave you. When several parameters must move together, or the distance stalls, hand the
+   goal to `falcon_native_tune` (see auto-tune.md).
 6. Report what changed, with numbers before and after, and what still needs a person to listen.
 
 Use `ascii=false` inside loops. Ask for the ASCII spectrogram or envelope only when the
