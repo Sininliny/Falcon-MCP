@@ -112,7 +112,8 @@ def create_server(config: Config | None = None) -> FastMCP:
             "Compare identical notes/velocity/output when iterating. Inspect timeout outcomes via falcon_reconcile. "
             "Agents without audio input: render (native_render) or record, then falcon_listen for text/ASCII evidence, "
             "falcon_audio_diff after each single change, falcon_match_target for numeric goals, falcon_native_sweep "
-            "for key/velocity consistency, falcon_native_param_sweep to learn what one parameter does and falcon_native_stems "
+            "for key/velocity consistency, falcon_native_param_sweep to learn what one parameter does, falcon_native_tune to search several "
+            "parameters toward a target, words or a reference, falcon_native_stems "
             "to hear what each layer contributes, falcon_native_collection to find instruments that share recordings. "
             "For installation/build mismatch call falcon_setup(verify_watch=true) once when idle. "
             "Never repeatedly use computer-use/mouse tools to load or reload the bridge. "
@@ -611,6 +612,7 @@ def create_server(config: Config | None = None) -> FastMCP:
             "text_listening": ["falcon_listen: ADSR, pitch/vibrato, harmonics/HNR, clicks, width, ASCII views",
                                "falcon_audio_diff: ranked feature changes", "falcon_match_target: numeric/reference goals",
                                "falcon_native_sweep / falcon_native_param_sweep: owned-host render matrices",
+                               "falcon_native_tune: closed-loop multi-parameter search toward a measured goal",
                                "falcon_native_perform / falcon_native_perform_suite: notes, CC64, CC, bend, pressure"],
             "logs": "Full MCP/bridge JSONL audit, engine print ring and native Falcon log",
             "program_save_load": False,
@@ -697,6 +699,9 @@ def create_server(config: Config | None = None) -> FastMCP:
     register_knowledge(mcp, cfg, audit)
     native_host = register_native(mcp, cfg, audit)
     register_sweeps(mcp, cfg, audit, native_host)
+    from .tune_tools import register_tune
+
+    register_tune(mcp, cfg, audit, native_host)
     register_perform(mcp, cfg, audit, native_host)
     register_perf(mcp, cfg, audit, native_host)
     register_sample_audit(mcp, cfg)

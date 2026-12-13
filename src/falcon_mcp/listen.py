@@ -989,7 +989,11 @@ def diff_reports(before: dict, after: dict) -> dict:
 
 
 def evaluate_target(report: dict, target: dict[str, dict]) -> dict:
-    features = feature_vector(report)
+    return evaluate_features(feature_vector(report), target)
+
+
+def evaluate_features(features: dict, target: dict[str, dict]) -> dict:
+    """evaluate_target on an already computed feature_vector."""
     rows, errors = [], []
     for name, spec in target.items():
         actual = features.get(name)
