@@ -61,6 +61,10 @@ If only one instrument or several instruments sound unexpectedly, resolve routin
 - Use `falcon_listen`/`falcon_audio_diff` for text evidence and `falcon_diagnose_audio`/`falcon_spectrum` for plots and raw spectra; listen on headphones, speakers and in mono for perceptual findings. A long effect chain or high stereo correlation does not establish width or believable direction.
 - CLAP is local audio/text retrieval. Scores are relative, candidate-dependent similarities, not probabilities, patch quality or parameter estimates. Contradictory target/facet matches need listening judgment. Comfort, harshness and spatial credibility are not settled by labels. Verify model release after inference; this is per-call analysis, not continuous listening. For pianos and electric pianos pass `descriptor_bank: keys` (the default synth bank describes every piano the same way); add project-specific words with `custom_descriptors`.
 
+## Hear with audio input
+
+If your model accepts audio input and `falcon_capabilities` shows `native_audio.enabled`, `falcon_hear` sends renders to you as audio (A/B clips with matched loudness and a timeline). Read [native audio](references/native-audio.md). Keep the text tools below for numbers and faults.
+
 ## Hear without audio input
 
 Text-only agents must treat measured audio as their ears. Read [listening workflow](references/listening.md) before iterating on sound. For a verified call sequence of a core task (listen, one-change diff, units, A/B, wavetable, delivery, build-render-edit, layer audition) with the fields to read, see [behavior examples](references/behavior-examples.md).

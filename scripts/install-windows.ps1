@@ -23,6 +23,8 @@
     .\install-windows.cmd -SkipCodex -Extras capture,host,plot,feedback
 .EXAMPLE
     .\install-windows.cmd -NoConstraints   # use the newest versions pyproject allows
+.EXAMPLE
+    .\install-windows.cmd -CodexAudio on   # Codex model hears renders via falcon_hear (audio-capable models only)
 #>
 [CmdletBinding()]
 param(
@@ -37,7 +39,9 @@ param(
     [switch]$SkipConfig,
     [switch]$NoWinget,
     [switch]$NoUserEnv,
-    [switch]$NoConstraints
+    [switch]$NoConstraints,
+    [ValidateSet('on', 'off')]
+    [string]$CodexAudio
 )
 
 Set-StrictMode -Version 2.0
@@ -304,6 +308,7 @@ if ($SkipConfig) { Skip-Step 'MCP client configuration' '-SkipConfig' } else {
         foreach ($path in $DesktopConfigs) { $arguments += @('--claude-desktop', $path) }
         if ($HasClaudeCode) { $arguments += @('--claude-code', $ClaudeJson) }
         if ($HasCodex) { $arguments += @('--codex', (Join-Path $CodexHome 'config.toml')) }
+        if ($HasCodex -and $CodexAudio) { $arguments += @('--codex-audio', $CodexAudio) }
         if ($DryRun) { $arguments += '--dry-run' }
         Invoke-Native $VenvPython $arguments -Always
         'falcon entries merged for the detected agents'

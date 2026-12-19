@@ -95,3 +95,15 @@ def test_backups_of_profiles_with_the_same_file_name_do_not_overwrite(tmp_path, 
     saved = {json.loads(p.read_text(encoding="utf-8"))["marker"] for p in backups.iterdir()}
     assert saved == {"A", "B"}
     assert {r["backup"] for r in json.loads(capsys.readouterr().out)["results"]} == {str(p) for p in backups.iterdir()}
+
+
+def test_codex_audio_switch_is_codex_only_and_kept_by_default():
+    args = ("F:/r/.venv/Scripts/python.exe", "F:/r/.runtime", "F:/r", None)
+    on = configure.merged_codex("", *args, "on")
+    assert tomllib.loads(on)["mcp_servers"]["falcon"]["env"]["FALCON_MCP_AUDIO_OUTPUT"] == "on"
+    kept = configure.merged_codex(on, *args)
+    assert tomllib.loads(kept)["mcp_servers"]["falcon"]["env"]["FALCON_MCP_AUDIO_OUTPUT"] == "on"
+    off = configure.merged_codex(on, *args, "off")
+    assert "FALCON_MCP_AUDIO_OUTPUT" not in tomllib.loads(off)["mcp_servers"]["falcon"]["env"]
+    desktop = json.loads(configure.merged_json(None, PY, HOME, None))
+    assert "FALCON_MCP_AUDIO_OUTPUT" not in desktop["mcpServers"]["falcon"]["env"]

@@ -3,6 +3,8 @@
 Called by scripts/install-windows.ps1 with the repository's virtual-environment Python, but it is plain
 Python and works on any platform. Only the "falcon" entry is touched: other servers, top-level settings
 and unmanaged env keys of an existing falcon entry (for example FALCON_AUDIO_PYTHON) are preserved.
+--codex-audio on|off sets or removes FALCON_MCP_AUDIO_OUTPUT in the Codex entry only (falcon_hear sends audio
+to the model); without it an existing value is kept. Only turn it on when Codex uses a model with audio input.
 Each changed file is copied into --backup-dir before it is rewritten; unchanged files are not written.
 With --dry-run nothing is written and a unified diff is printed for each file that would change.
 Prints one JSON summary on stdout.
@@ -26,9 +28,16 @@ CODEX_TABLE = re.compile(r"^\s*\[\s*mcp_servers\s*\.\s*(?:falcon|\"falcon\")\s*(
 ANY_TABLE = re.compile(r"^\s*\[")
 
 
-def server_env(home: str, audio_python: str | None, existing: dict | None) -> dict[str, str]:
+AUDIO_OUTPUT = "FALCON_MCP_AUDIO_OUTPUT"
+
+
+def server_env(home: str, audio_python: str | None, existing: dict | None, audio_output: str | None = None) -> dict[str, str]:
     env = {str(k): str(v) for k, v in (existing or {}).items()}
     env.update(MANAGED_ENV)
+    if audio_output == "on":
+        env[AUDIO_OUTPUT] = "on"
+    elif audio_output == "off":
+        env.pop(AUDIO_OUTPUT, None)
     env["FALCON_MCP_HOME"] = home
     if audio_python and "FALCON_AUDIO_PYTHON" not in env:
         env["FALCON_AUDIO_PYTHON"] = audio_python
@@ -67,7 +76,8 @@ def toml_value(value) -> str:
     return toml_string(str(value))
 
 
-def merged_codex(text: str | None, python: str, home: str, cwd: str, audio_python: str | None) -> str:
+def merged_codex(text: str | None, python: str, home: str, cwd: str, audio_python: str | None,
+                 audio_output: str | None = None) -> str:
     """Return config.toml text with the [mcp_servers.falcon] tables rewritten and other content kept."""
     text = text or ""
     parsed = tomllib.loads(text)
@@ -88,7 +98,7 @@ def merged_codex(text: str | None, python: str, home: str, cwd: str, audio_pytho
              'args = ["-m", "falcon_mcp", "serve"]', f"cwd = {toml_string(cwd)}"]
     block += [f"{key} = {toml_value(value)}" for key, value in settings.items()]
     block += ["", "[mcp_servers.falcon.env]"]
-    block += [f"{key} = {toml_string(value)}" for key, value in server_env(home, audio_python, old.get("env")).items()]
+    block += [f"{key} = {toml_string(value)}" for key, value in server_env(home, audio_python, old.get("env"), audio_output).items()]
     result = "\n".join(kept + ([""] if kept else []) + block) + "\n"
     check = tomllib.loads(result)  # Raises on duplicate keys, e.g. dotted falcon keys outside the tables.
     if check["mcp_servers"][SERVER]["command"] != python:
@@ -139,6 +149,8 @@ def main(argv=None) -> int:
                         help="claude_desktop_config.json path; repeat for several profiles")
     parser.add_argument("--claude-code", type=Path, help="Claude Code user config (~/.claude.json)")
     parser.add_argument("--codex", type=Path, help="Codex config.toml")
+    parser.add_argument("--codex-audio", choices=["on", "off"],
+                        help="Set (on) or remove (off) FALCON_MCP_AUDIO_OUTPUT in the Codex entry; default: keep")
     parser.add_argument("--backup-dir", required=True, type=Path)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
@@ -152,7 +164,7 @@ def main(argv=None) -> int:
             old = read(path)
             if label == "codex":
                 new = merged_codex(old, slashes(args.python), slashes(args.home), slashes(args.repo),
-                                   args.audio_python and slashes(args.audio_python))
+                                   args.audio_python and slashes(args.audio_python), args.codex_audio)
             else:
                 new = merged_json(old, args.python, args.home, args.audio_python)
             results.append(apply(path, new, old, args.backup_dir, args.dry_run, label))

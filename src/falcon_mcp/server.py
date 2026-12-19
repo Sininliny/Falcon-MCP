@@ -595,6 +595,11 @@ def create_server(config: Config | None = None) -> FastMCP:
                 if not capture.done():
                     await join_cleanup(capture)
 
+    def _native_audio_status() -> dict[str, Any]:
+        from .hear import status
+
+        return {"tool": "falcon_hear", **status()}
+
     @mcp.resource("falcon://capabilities")
     def capabilities() -> dict[str, Any]:
         return {
@@ -612,6 +617,7 @@ def create_server(config: Config | None = None) -> FastMCP:
                                "falcon_audio_diff: ranked feature changes", "falcon_match_target: numeric/reference goals",
                                "falcon_native_sweep / falcon_native_param_sweep: owned-host render matrices",
                                "falcon_native_perform / falcon_native_perform_suite: notes, CC64, CC, bend, pressure"],
+            "native_audio": _native_audio_status(),
             "logs": "Full MCP/bridge JSONL audit, engine print ring and native Falcon log",
             "program_save_load": False,
             "create_synthesis_nodes": False,
@@ -727,6 +733,9 @@ def create_server(config: Config | None = None) -> FastMCP:
     register_capture(mcp, cfg, audit, bridge)
     from .voice_trace_tools import register_voice_trace
     register_voice_trace(mcp, cfg)
+    from .hear_tools import register_hear
+
+    register_hear(mcp, cfg, audit)
     # Last: every registered tool gets a result_scope block (see docs/result-scope.md).
     from .result_scope import install_result_scope
 
