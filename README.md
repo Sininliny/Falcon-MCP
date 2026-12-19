@@ -163,6 +163,7 @@ The server exposes the tools below (tool discovery lists them all; `falcon_capab
 | `falcon_wavetable` | Offline sample-to-wavetable pipeline: pitch-tracked harmonic frames, coherent phases, adaptive frame placement, K-weighted loudness, aliasing table, wavetable WAV plus a `.uvip` with a Wavetable oscillator; also checks existing tables ([wavetable](docs/wavetable.md)). |
 | `falcon_render_parity` | Check offline renders (`.uvip` or Play scene) against a standalone/VST recording of the same MIDI: aligned LUFS, centroid and octave-band verdict ([render parity](docs/render-parity.md)). |
 | `falcon_audition_create`, `falcon_audition_choose`, `falcon_audition_migration`, `falcon_audition_history` | Reproducible A/B/C listening: same MIDI, controllers, file versions and matched loudness; the user's pick saved as the next round's target; offline mixes kept apart from integrated presets until a migration is verified ([auditions](docs/auditions.md)). |
+| `falcon_hear` | Opt-in (`FALCON_MCP_AUDIO_OUTPUT=on`) for models with audio input: sends renders as an MCP audio block, several files joined A/gap/B with matched loudness, a timeline and a size limit ([native audio](docs/native-audio.md)). |
 
 ## Operating rules
 

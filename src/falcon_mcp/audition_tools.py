@@ -377,8 +377,9 @@ def register_audition(mcp, config, audit) -> None:
             target_lufs, blind, seed, allow_binding_change, change_reason)
         audit.event("audition_create", audition_id=session["audition_id"], status=session["status"])
         return {**au.public_view(session), "limitations": LIMITATIONS,
-                "next": ("Play sequence.wav or the A/B/C files to the listener, then call falcon_audition_choose "
-                         "with their pick and their words" if session["status"] == "ready" else
+                "next": ("Play sequence.wav or the A/B/C files to the listener (a model with audio input can hear them "
+                         "with falcon_hear(audition_id=...)), then call falcon_audition_choose with their pick and "
+                         "their words" if session["status"] == "ready" else
                          "Fix the error issues (same timeline, controllers, sample rate) and create a new session")}
 
     @mcp.tool(annotations=WRITE)
